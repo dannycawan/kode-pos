@@ -65,9 +65,9 @@ fun AddressFormatScreen(
             item { Field("Kode Pos", state.postalCode) { viewModel.update { s -> s.copy(postalCode = it) } } }
             item { Field("Catatan", state.note) { viewModel.update { s -> s.copy(note = it) } } }
             item {
-                PrimaryActionButton("Salin Format Alamat") {
+                PrimaryActionButton(text = "Salin Format Alamat", onClick = {
                     ClipboardUtil.copy(context, "Format Alamat", state.formatted(), "Alamat lengkap berhasil disalin.")
-                }
+                })
             }
             item {
                 OutlinedButton(onClick = { ShareUtil.share(context, state.formatted()) }, modifier = Modifier.fillMaxWidth()) {
