@@ -1,0 +1,14 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+.idea/
+*.iml
+kodepos_alamat_indonesia_2026.csv
+postal_codes_pos_indonesia_enriched.csv
+regions_id.csv
+output/

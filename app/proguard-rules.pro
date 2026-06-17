@@ -1,0 +1,2 @@
+-keep class com.google.android.gms.ads.** { *; }
+-keep class com.kodepos.kecamatan.data.local.** { *; }
