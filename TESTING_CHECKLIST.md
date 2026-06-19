@@ -1,3 +1,11 @@
+<!--
+Tujuan: checklist validasi manual dan build untuk memastikan fitur inti, data lokal, ads, dan artifact rilis tetap sehat.
+Caller: developer, QA ringan, dan AI agent yang perlu mencatat status verifikasi cepat.
+Dependensi: APK debug, AAB release, database asset, screen utama, dan workflow Android Build.
+Main Functions: mendata pemeriksaan database, search, detail, favorit, history, ads, dan release.
+Side Effects: tidak ada; file dokumentasi statis.
+-->
+
 # Testing Checklist
 
 ## Database
@@ -61,8 +69,14 @@
 
 ## Release
 
-- [ ] Debug build sukses
-- [ ] Release build sukses
-- [ ] AAB berhasil dibuat
+- [x] Debug build sukses
+- [x] Release build sukses
+- [x] AAB berhasil dibuat
 - [ ] Minify tidak crash
 - [ ] Shrink resources tidak crash
+
+## Artifact Terakhir
+
+- [x] `app/build/outputs/apk/debug/app-debug.apk` tersedia
+- [x] `app/build/outputs/bundle/release/app-release.aab` tersedia
+- [ ] Workflow GitHub Actions `Android Build` terverifikasi hijau setelah push terbaru

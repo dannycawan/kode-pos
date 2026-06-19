@@ -18,7 +18,9 @@ import kotlinx.coroutines.launch
 data class DetailUiState(
     val postalCode: PostalCode? = null,
     val related: List<PostalCode> = emptyList(),
-    val isFavorite: Boolean = false
+    val isFavorite: Boolean = false,
+    val isLoading: Boolean = true,
+    val errorMessage: String? = null
 )
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -34,13 +36,27 @@ class DetailViewModel(
         .flatMapLatest { postalCode ->
             current.value = postalCode
             if (postalCode == null) {
-                flowOf(DetailUiState())
+                flowOf(
+                    DetailUiState(
+                        postalCode = null,
+                        related = emptyList(),
+                        isFavorite = false,
+                        isLoading = false,
+                        errorMessage = "Data tidak ditemukan."
+                    )
+                )
             } else {
                 combine(
                     postalCodeRepository.observeRelated(postalCode),
                     favoriteRepository.observeIsFavorite(postalCode.id)
                 ) { related, isFavorite ->
-                    DetailUiState(postalCode = postalCode, related = related, isFavorite = isFavorite)
+                    DetailUiState(
+                        postalCode = postalCode,
+                        related = related,
+                        isFavorite = isFavorite,
+                        isLoading = false,
+                        errorMessage = null
+                    )
                 }
             }
         }

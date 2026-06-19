@@ -1,6 +1,9 @@
 package com.kodepos.kecamatan.ui.component
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
@@ -20,7 +23,10 @@ fun PostalCodeDetailCard(postalCode: PostalCode, modifier: Modifier = Modifier) 
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(Modifier.padding(20.dp)) {
-            Text(postalCode.postalCode, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Row {
+                Text(postalCode.postalCode, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(12.dp))
+            }
             Text("Kelurahan/Desa: ${postalCode.village}")
             Text("Kecamatan: ${postalCode.district}")
             Text("Kabupaten/Kota: ${postalCode.city}")

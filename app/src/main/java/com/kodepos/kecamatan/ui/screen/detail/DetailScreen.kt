@@ -25,6 +25,7 @@ import com.kodepos.kecamatan.AppContainer
 import com.kodepos.kecamatan.ads.AdUnitIds
 import com.kodepos.kecamatan.ui.component.BannerAdView
 import com.kodepos.kecamatan.ui.component.EmptyState
+import com.kodepos.kecamatan.ui.component.LoadingState
 import com.kodepos.kecamatan.ui.component.NativeAdCard
 import com.kodepos.kecamatan.ui.component.PostalCodeCard
 import com.kodepos.kecamatan.ui.component.PostalCodeDetailCard
@@ -71,8 +72,10 @@ fun DetailScreen(
         },
         bottomBar = { BannerAdView(AdUnitIds.BANNER_DETAIL) }
     ) { padding ->
-        if (postalCode == null) {
-            EmptyState("Detail kode pos tidak ditemukan.")
+        if (state.isLoading) {
+            LoadingState()
+        } else if (postalCode == null) {
+            EmptyState(state.errorMessage ?: "Detail kode pos tidak ditemukan.")
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),

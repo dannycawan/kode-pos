@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import com.kodepos.kecamatan.AppContainer
 import com.kodepos.kecamatan.ads.AdUnitIds
 import com.kodepos.kecamatan.ui.component.BannerAdView
 import com.kodepos.kecamatan.ui.component.EmptyState
+import com.kodepos.kecamatan.ui.component.LoadingState
 import com.kodepos.kecamatan.ui.component.NativeAdCard
 import com.kodepos.kecamatan.ui.component.PostalCodeCard
 import com.kodepos.kecamatan.ui.component.SearchBarComponent
@@ -49,6 +49,7 @@ fun ResultScreen(
         }
     )
     val state by viewModel.uiState.collectAsState()
+    val resultErrorMessage = state.errorMessage
 
     Scaffold(
         topBar = {
@@ -73,7 +74,13 @@ fun ResultScreen(
             item {
                 Text("${state.results.size} hasil ditemukan", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
-            if (state.results.isEmpty()) {
+            if (state.isLoading) {
+                item { LoadingState() }
+            } else if (resultErrorMessage != null) {
+                item { EmptyState(resultErrorMessage) }
+            } else if (state.query.trim().length < 2) {
+                item { EmptyState("Masukkan minimal 2 karakter untuk mulai mencari.") }
+            } else if (state.results.isEmpty()) {
                 item { EmptyState() }
             } else {
                 items(state.results.size) { index ->

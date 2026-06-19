@@ -16,14 +16,18 @@ abstract class LocalAppDatabase : RoomDatabase() {
 
     companion object {
         @Volatile private var instance: LocalAppDatabase? = null
+        private const val DATABASE_NAME = "kodepos_user_data_v2.sqlite"
 
         fun getInstance(context: Context): LocalAppDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
                     context.applicationContext,
                     LocalAppDatabase::class.java,
-                    "kodepos_user_data.sqlite"
-                ).build().also { instance = it }
+                    DATABASE_NAME
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
+                    .also { instance = it }
             }
     }
 }

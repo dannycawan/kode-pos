@@ -1,6 +1,8 @@
 package com.kodepos.kecamatan.ui.screen.home
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,10 +32,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kodepos.kecamatan.AppContainer
 import com.kodepos.kecamatan.ads.AdUnitIds
 import com.kodepos.kecamatan.ui.component.BannerAdView
+import com.kodepos.kecamatan.ui.component.EmptyState
+import com.kodepos.kecamatan.ui.component.LoadingState
 import com.kodepos.kecamatan.ui.component.SearchBarComponent
 import com.kodepos.kecamatan.ui.component.SectionTitle
 import com.kodepos.kecamatan.ui.screen.SimpleViewModelFactory
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     container: AppContainer,
@@ -53,7 +58,8 @@ fun HomeScreen(
             )
         }
     )
-    val total by viewModel.totalData.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
+    val homeErrorMessage = uiState.errorMessage
     val favorites by viewModel.favorites.collectAsState()
     val histories by viewModel.histories.collectAsState()
     var query by remember { mutableStateOf("") }
@@ -80,17 +86,25 @@ fun HomeScreen(
                 )
             }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     listOf("Kelurahan", "Kecamatan", "Kab/Kota", "Provinsi").forEach { label ->
                         AssistChip(onClick = { }, label = { Text(label) })
                     }
                 }
             }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onFavorite, modifier = Modifier.weight(1f)) { Text("Favorit") }
-                    OutlinedButton(onClick = onHistory, modifier = Modifier.weight(1f)) { Text("Riwayat") }
-                    OutlinedButton(onClick = onAddress, modifier = Modifier.weight(1f)) { Text("Alamat") }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    OutlinedButton(onClick = onFavorite) { Text("Favorit") }
+                    OutlinedButton(onClick = onHistory) { Text("Riwayat") }
+                    OutlinedButton(onClick = onAddress) { Text("Alamat") }
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = onAbout, modifier = Modifier.fillMaxWidth()) { Text("Tentang Aplikasi") }
@@ -99,7 +113,11 @@ fun HomeScreen(
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Statistik Data", fontWeight = FontWeight.SemiBold)
-                        Text("$total data kode pos")
+                        when {
+                            uiState.isLoading -> LoadingState()
+                            homeErrorMessage != null -> EmptyState(homeErrorMessage)
+                            else -> Text("${uiState.totalData} data kode pos")
+                        }
                         Text("38 Provinsi - 514 Kabupaten/Kota - 6.907 Kecamatan - 63.699 Kelurahan/Desa")
                     }
                 }

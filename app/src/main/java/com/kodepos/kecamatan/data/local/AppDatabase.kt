@@ -15,15 +15,17 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         @Volatile private var instance: AppDatabase? = null
+        private const val DATABASE_NAME = "postal_codes_asset_v2.sqlite"
 
         fun getInstance(context: Context): AppDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "postal_codes_clean.sqlite"
+                    DATABASE_NAME
                 )
                     .createFromAsset("database/postal_codes_clean.sqlite")
+                    .fallbackToDestructiveMigration()
                     .build()
                     .also { instance = it }
             }
