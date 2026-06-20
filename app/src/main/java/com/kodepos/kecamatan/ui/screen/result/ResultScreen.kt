@@ -68,11 +68,13 @@ fun ResultScreen(
                 SearchBarComponent(
                     query = state.query,
                     onQueryChange = viewModel::onQueryChange,
-                    onSearch = viewModel::submitSearch
+                    onSearch = { viewModel.onQueryChange(state.query) }
                 )
             }
-            item {
-                Text("${state.results.size} hasil ditemukan", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (!state.isLoading && state.errorMessage == null && state.results.isNotEmpty()) {
+                item {
+                    Text("${state.results.size} hasil ditemukan", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                }
             }
             if (state.isLoading) {
                 item { LoadingState() }

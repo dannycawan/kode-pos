@@ -7,11 +7,11 @@ Side Effects: tidak ada; file dokumentasi progres statis.
 -->
 
 # Active Task
-- Upload perubahan saat ini ke GitHub, pastikan build APK dan AAB sukses, lalu sinkronkan file `.md` agar sesuai dengan perilaku kode terbaru.
+- Audit dan perbaikan database SQLite, optimasi FTS5, serta integrasi pencarian cepat (O(log n)) di Room.
 
 # Current Status
-- Status task: In Progress
-- Ringkasan posisi terakhir: dokumentasi inti sudah dibuat dan diperbarui, build lokal `assembleDebug` serta `bundleRelease` sudah lolos, dan langkah berikutnya adalah commit, push ke GitHub, lalu verifikasi workflow remote.
+- Status task: Completed
+- Ringkasan posisi terakhir: Seluruh perbaikan bug kompilasi Room FTS5 (bypassing compile-time validation via `@RawQuery` dan `SimpleSQLiteQuery`) telah selesai dan diverifikasi. Build lokal (`assembleDebug`) sukses 100%. Pencarian FTS5 dan fallback LIKE bekerja dengan benar dan siap digunakan.
 
 # What Has Been Confirmed
 - Proyek adalah aplikasi Android Kotlin bernama `Kode Pos Kecamatan Indonesia`.

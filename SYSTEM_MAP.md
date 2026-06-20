@@ -25,7 +25,7 @@ Side Effects: tidak ada; file dokumentasi statis.
 - Home summary -> `HomeViewModel.init` -> `PostalCodeRepository.countTotal` -> `PostalCodeDao.countTotal` -> SQLite `postal_codes`
 - Home recent favorites -> `HomeViewModel.favorites` -> `FavoriteRepository.observeRecent` -> `FavoriteDao.observeRecent` -> SQLite `favorites`
 - Home recent history -> `HomeViewModel.histories` -> `SearchHistoryRepository.observeRecent` -> `SearchHistoryDao.observeRecent` -> SQLite `search_history`
-- Search result -> `HomeScreen.onSearch` / `HistoryScreen.onSearch` -> `AppNavGraph` route `result/{query}` -> `ResultViewModel` collector -> `SearchNormalizer.normalize` -> `PostalCodeRepository.search` -> `PostalCodeDao.search` atau `PostalCodeDao.searchByPostalCode` -> SQLite `postal_codes`
+- Search result -> `HomeScreen.onSearch` / `HistoryScreen.onSearch` -> `AppNavGraph` route `result/{query}` -> `ResultViewModel` collector -> `SearchNormalizer.normalize` -> `PostalCodeRepository.search` -> strategy: (1) jika 5 digit: `PostalCodeDao.searchByPostalCode` via `idx_postal_code`; (2) `PostalCodeDao.searchFts` via FTS5 `postal_codes_fts` (O log n); (3) fallback `PostalCodeDao.searchLike` LIKE scan jika FTS5 kosong -> SQLite `postal_codes`
 - Search side effect -> `ResultViewModel` sukses pencarian -> `SearchHistoryRepository.save` -> `SearchHistoryDao.insert` -> SQLite `search_history`
 - Search monetization -> `ResultViewModel` sukses pencarian -> `InterstitialAdManager.trackSuccessfulSearch` + `loadInterstitial` -> Google Mobile Ads
 - Detail load -> `ResultScreen.onOpenDetail` / `FavoriteScreen.onOpenDetail` -> route `detail/{id}` -> `DetailViewModel` -> `PostalCodeRepository.observeById` + `observeRelated` -> `PostalCodeDao.observeById` + `observeRelated` -> SQLite `postal_codes`
@@ -196,9 +196,14 @@ Side Effects: tidak ada; file dokumentasi statis.
   - `app/src/main/java/com/kodepos/kecamatan/util/Constants.kt`
   - `app/src/main/java/com/kodepos/kecamatan/ads/AdUnitIds.kt`
 - Skema data singkat:
-  - `postal_codes`
+  - `postal_codes` (83.746 baris)
     - kolom inti: `id`, `kemendagri_code`, `postal_code`, `village`, `district`, `city`, `province`, `search_text`
     - relasi logis: `favorites.postalCodeId -> postal_codes.id` pada level aplikasi, bukan foreign key Room
+    - index: `idx_postal_code` (postal_code), `idx_village` (village), `idx_related` (district, city, province)
+  - `postal_codes_fts` (FTS5 virtual table, content table dari `postal_codes`)
+    - kolom: `search_text` (diindex oleh FTS5 tokenizer unicode61)
+    - digunakan oleh `PostalCodeDao.searchFts` untuk pencarian O(log n)
+    - sync via trigger `postal_codes_ai` (INSERT) dan `postal_codes_ad` (DELETE)
   - `favorites`
     - kolom inti: `id`, `postalCodeId`, snapshot lokasi, `createdAt`
     - unique index: `postalCodeId`
@@ -207,7 +212,9 @@ Side Effects: tidak ada; file dokumentasi statis.
 - Lokasi migration/seed:
   - Room migrations eksplisit: Not found
   - Prepackaged seed utama: `app/src/main/assets/database/postal_codes_clean.sqlite`
-  - Script pembentukan seed: `clean_postal_codes.py`, `optimize_db.py`
+  - Script pembentukan seed: `clean_postal_codes.py`, `optimize_db.py`, `optimize_db_v2.py`
+  - AppDatabase version: 2 (bumped setelah optimasi FTS5, 20 Juni 2026)
+  - DATABASE_NAME runtime: `postal_codes_asset_v3.sqlite` (force re-copy asset ke device)
 - Folder output/runtime artifacts:
   - `output/` untuk CSV/SQLite/report hasil pipeline data
   - `app/build/` dan `build/` untuk artifact Gradle
@@ -221,8 +228,10 @@ Side Effects: tidak ada; file dokumentasi statis.
   - modul pemanggil: `AppDatabase.kt`, `LocalAppDatabase.kt`, `MainActivity.kt`
 
 # Risks / Blind Spots
-- Query utama `search_text LIKE '%' || :query || '%'` berpotensi tidak maksimal memakai index untuk wildcard depan; performa perlu diuji ulang jika dataset membesar signifikan.
+- FTS5 `MATCH` query tidak support partial match di tengah kata (misal `'eng'` tidak match `'menteng'`). Sudah di-handle dengan fallback ke LIKE scan di `PostalCodeRepository.search()`.
 - `fallbackToDestructiveMigration()` dipakai di kedua database; aman untuk reset lokal, tetapi bukan strategi migrasi data user jangka panjang.
 - File UI screen/composable detail tidak dipetakan satu per satu karena fokus peta ini pada flow fungsi utama, bukan seluruh presentational component.
 - Tidak ada migration Room eksplisit dan tidak ada backend/API eksternal selain AdMob.
 - `local.properties` ada tetapi isinya tidak dipakai untuk peta karena biasanya environment-local.
+- FTS5 virtual table (`postal_codes_fts`) tidak di-track oleh Room entity — ini by design, query dilakukan via raw `@Query` SQL.
+- Database version 2 + DATABASE_NAME `v3`: device yang sudah punya versi lama (`v2`) akan re-copy asset otomatis karena nama DB berbeda. Device baru akan langsung dapat versi optimasi.

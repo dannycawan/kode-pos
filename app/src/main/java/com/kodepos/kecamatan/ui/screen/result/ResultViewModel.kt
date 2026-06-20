@@ -97,8 +97,11 @@ class ResultViewModel(
     }
 
     fun submitSearch() {
-        viewModelScope.launch {
-            historyRepository.save(query.value)
+        val normalized = SearchNormalizer.normalize(query.value)
+        if (normalized.length >= 2) {
+            viewModelScope.launch {
+                historyRepository.save(normalized)
+            }
         }
     }
 }

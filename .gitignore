@@ -12,3 +12,6 @@ kodepos_alamat_indonesia_2026.csv
 postal_codes_pos_indonesia_enriched.csv
 regions_id.csv
 output/
+*.sqlite.bak
+check_db*.py
+optimize_db_v2.py

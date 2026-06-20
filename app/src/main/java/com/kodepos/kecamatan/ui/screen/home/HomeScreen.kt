@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -82,19 +81,8 @@ fun HomeScreen(
                 SearchBarComponent(
                     query = query,
                     onQueryChange = { query = it },
-                    onSearch = { if (query.trim().length >= 2) onSearch(query) }
+                    onSearch = { if (query.trim().length >= 2) onSearch(query.trim()) }
                 )
-            }
-            item {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    listOf("Kelurahan", "Kecamatan", "Kab/Kota", "Provinsi").forEach { label ->
-                        AssistChip(onClick = { }, label = { Text(label) })
-                    }
-                }
             }
             item {
                 FlowRow(

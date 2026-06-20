@@ -1,5 +1,6 @@
 package com.kodepos.kecamatan.data.repository
 
+import androidx.sqlite.db.SimpleSQLiteQuery
 import com.kodepos.kecamatan.data.local.PostalCodeDao
 import com.kodepos.kecamatan.domain.model.PostalCode
 import com.kodepos.kecamatan.mapper.toDomain
@@ -11,18 +12,31 @@ import kotlinx.coroutines.flow.map
 class PostalCodeRepository(
     private val dao: PostalCodeDao
 ) {
-    suspend fun search(rawQuery: String, limit: Int = 100): List<PostalCode> {
-        val query = SearchNormalizer.normalize(rawQuery)
-        if (query.length < 2) return emptyList()
+    suspend fun search(query: String, limit: Int = 100): List<PostalCode> {
+        val normalized = query.trim().lowercase()
+        if (normalized.length < 2) return emptyList()
         return runCatching {
-            val result = if (SearchNormalizer.isPostalCode(query)) {
-                dao.searchByPostalCode(query)
+            if (SearchNormalizer.isPostalCode(normalized)) {
+                // Exact 5-digit postal code — pakai index idx_postal_code
+                dao.searchByPostalCode(normalized).take(limit).map { it.toDomain() }
             } else {
-                dao.search(query, limit)
+                // Coba FTS5 dulu (cepat, O log n)
+                val ftResults = runCatching {
+                    val sqliteQuery = SimpleSQLiteQuery(
+                        "SELECT * FROM postal_codes WHERE id IN (SELECT rowid FROM postal_codes_fts WHERE postal_codes_fts MATCH ?) LIMIT ?",
+                        arrayOf(normalized, limit)
+                    )
+                    dao.searchFtsRaw(sqliteQuery)
+                }.getOrElse { emptyList() }
+                
+                if (ftResults.isNotEmpty()) {
+                    ftResults.map { it.toDomain() }
+                } else {
+                    // Fallback ke LIKE (full scan, lebih toleran)
+                    dao.searchLike(normalized, limit).map { it.toDomain() }
+                }
             }
-            result.take(limit).map { it.toDomain() }
-        }
-            .getOrDefault(emptyList())
+        }.getOrDefault(emptyList())
     }
 
     fun observeById(id: Int): Flow<PostalCode?> = dao.observeById(id)
